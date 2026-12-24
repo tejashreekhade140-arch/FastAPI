@@ -61,7 +61,47 @@ def create_students(student:Students): #in student object getss data from postma
         "result":str(result.inserted_id)
     }
 
+#This converts object_id into str and display list convert it into a string 
+def format_student(student):
 
+    student_collection.find()
+    return{
+        "id":str(student["_id"]),
+        "name":student["name"],
+        "email":student["email"],
+        "course":student["course"]
+    }
+
+#Display All
+@app.get("/students")
+def read_student():
+    students=student_collection.find()
+    result=[]
+    for student in students:
+        result.append(format_student(student))
+    return result
+
+#FindOne
+@app.get("/students/{student_id}")
+def get_student(student_id: str):
+
+    if not ObjectId.is_valid(student_id):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid student ID"
+        )
+
+    student = students_collection.find_one({
+        "_id": ObjectId(student_id)
+    })
+
+    if student is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Student not found"
+        )
+
+    return format_student(student)
 
         
 
