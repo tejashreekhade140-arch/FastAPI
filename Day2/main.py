@@ -129,6 +129,48 @@ def update_student(student_id: str, student: Students):
         "message": "Student details updated successfully"
     }
 
+@app.patch("/students/{student_id}")
+def patch_student(student_id: str, student: StudentsUpdate):
+
+    if not ObjectId.is_valid(student_id):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid student ID"
+        )
+
+    # Check whether the student exists
+    existing_student = student_collection.find_one({
+        "_id": ObjectId(student_id)
+    })
+
+    if existing_student is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Student not found"
+        )
+
+    # Update only the fields provided
+    if student.name is not None:
+        student_collection.update_one(
+            {"_id": ObjectId(student_id)},
+            {"$set": {"name": student.name}}
+        )
+
+    if student.email is not None:
+        student_collection.update_one(
+            {"_id": ObjectId(student_id)},
+            {"$set": {"email": student.email}}
+        )
+
+    if student.course is not None:
+        student_collection.update_one(
+            {"_id": ObjectId(student_id)},
+            {"$set": {"course": student.course}}
+        )
+
+    return {
+        "message": "Student details updated successfully"
+    }
         
 
 
